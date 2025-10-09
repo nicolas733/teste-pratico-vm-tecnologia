@@ -1,6 +1,7 @@
 package br.com.testepratico.service;
 
 import br.com.testepratico.dto.UsuarioDTO;
+import br.com.testepratico.dto.UsuarioEditDTO;
 import br.com.testepratico.model.Usuario;
 import br.com.testepratico.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,11 +12,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Optional;
 
-/*
+/**
  * Serviço responsável por gerenciar operações de usuários.
- *
- * Funcionalidades: Cadastro de usuários, edição de usuários existentes, consulta de usuários (por nome ou ID),
-            exclusão de usuários e envio de e-mails de notificação
+
+ * Funcionalidades: Cadastro de usuários, edição de usuários existentes,
+ * consulta de usuários (por nome ou ID),
+ * exclusão de usuários e envio de e-mails de notificação
  */
 @Service
 public class UsuarioService {
@@ -26,13 +28,15 @@ public class UsuarioService {
 
     // Construtor recebe todas as dependências necessárias
     @Autowired
-    public UsuarioService(UsuarioRepository usuarioRepository, BCryptPasswordEncoder passwordEncoder, EmailService emailService) {
+    public UsuarioService(UsuarioRepository usuarioRepository,
+                          BCryptPasswordEncoder passwordEncoder,
+                          EmailService emailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
     }
 
-    /*
+    /**
      * Cadastra um novo usuário.
      *
      * Regras:
@@ -44,49 +48,53 @@ public class UsuarioService {
      * - IllegalArgumentException se o nome ou e-mail já existir.
      */
     public void cadastrar(UsuarioDTO usuarioDTO) {
-        if (usuarioRepository.findByNome(usuarioDTO.getNome()).isPresent()) {
+        if (usuarioRepository.findByNome(usuarioDTO.getNome().trim()).isPresent()) {
             throw new IllegalArgumentException("Já existe um usuário com esse nome.");
         }
 
-        if (usuarioRepository.findByEmail(usuarioDTO.getEmail()).isPresent()) {
+        if (usuarioRepository.findByEmail(usuarioDTO.getEmail().trim()).isPresent()) {
             throw new IllegalArgumentException("Já existe um usuário com esse e-mail.");
         }
 
         Usuario usuario = new Usuario();
-        usuario.setNome(usuarioDTO.getNome());
-        usuario.setEmail(usuarioDTO.getEmail());
+        usuario.setNome(usuarioDTO.getNome().trim());
+        usuario.setEmail(usuarioDTO.getEmail().trim());
         usuario.setSenhaHash(passwordEncoder.encode(usuarioDTO.getSenha()));
 
         usuarioRepository.save(usuario);
         // Enviar e-mail
-        String destinatario = usuario.getEmail();
+        String destinatario = usuario.getEmail().trim();
         String assunto = "Cadastro feito com sucesso!";
-        String mensagem = "Olá, " + usuario.getNome() + "!\n\n" +
+        String mensagem = "Olá, " + usuario.getNome().trim() + "!\n\n" +
                 "Seu cadastro foi realizado com sucesso.\n" +
-                "Com o seu e-mail: " + usuario.getEmail() + "\n\n";
+                "Com o seu e-mail: " + usuario.getEmail().trim() + "\n\n";
 
         emailService.enviarEmail(destinatario, assunto, mensagem);
     }
 
-    /*
+    /**
      * Atualiza os dados de um usuário existente.
      *
      * Regras:
      * - Procura o usuário pelo ID.
-     * - Atualiza nome, e-mail e senha (com hash).
+     * - Atualiza nome e senha (com hash).
+     * - Não permite atualizar o email.
      * - Envia e-mail de confirmação da alteração.
      *
-     * @param usuarioDTO Objeto com os novos dados.
+     * @param usuarioEditDTO Objeto com os novos dados.
      * @param id ID do usuário a ser atualizado.
      * @return true se o usuário foi atualizado, false se não encontrado.
      */
-    public boolean editar(UsuarioDTO usuarioDTO, int id) {
+    public boolean editar(UsuarioEditDTO usuarioEditDTO, int id) {
+        if (usuarioRepository.findByNome(usuarioEditDTO.getNome()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um usuário com esse nome.");
+        }
+
         Optional<Usuario> usuarioOptional = usuarioRepository.findById(id);
         if (usuarioOptional.isPresent()) {
             Usuario usuario = usuarioOptional.get();
-            usuario.setNome(usuarioDTO.getNome());
-            usuario.setEmail(usuarioDTO.getEmail());
-            usuario.setSenhaHash(passwordEncoder.encode(usuarioDTO.getSenha()));
+            usuario.setNome(usuarioEditDTO.getNome());
+            usuario.setSenhaHash(passwordEncoder.encode(usuarioEditDTO.getSenha()));
 
             usuarioRepository.save(usuario);
 
@@ -104,7 +112,7 @@ public class UsuarioService {
         }
     }
 
-    /*
+    /**
      * Busca usuários por qualquer parte do nome com suporte a paginação.
      *
      * @param nome Nome (ou parte do nome) para filtrar. Se nulo ou em branco, retorna todos.
@@ -116,10 +124,10 @@ public class UsuarioService {
         if (nome == null || nome.isBlank()) {
             return usuarioRepository.findAll(paginacao);
         }
-        return usuarioRepository.findByNomeContainingIgnoreCase(nome, paginacao);
+        return usuarioRepository.findByNomeContainingIgnoreCase(nome.trim(), paginacao);
     }
 
-    /*
+    /**
      * Busca um usuário pelo ID.
      *
      * @param id ID do usuário.
@@ -136,7 +144,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado com o ID: " + id));
     }
 
-    /*
+    /**
      * Exclui um usuário pelo ID.
      *
      * @param id ID do usuário a ser excluído.
@@ -148,11 +156,10 @@ public class UsuarioService {
      *   "mensagem": "Não existe usuario com esse id para excluir."
      * }
      */
-    public boolean excluir(@RequestParam int id) {
+    public void excluir(@RequestParam int id) {
         Optional<Usuario> usuarioOptional = usuarioRepository.findById(id);
         if (usuarioOptional.isPresent()) {
             usuarioRepository.delete(usuarioOptional.get());
-            return true;
         } else {
             throw new IllegalArgumentException("Não existe usuario com esse id para excluir.");
         }

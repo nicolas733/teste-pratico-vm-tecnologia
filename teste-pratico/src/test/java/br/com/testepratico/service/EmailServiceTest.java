@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/*
+/**
  * CLASSE DE TESTE UNITÁRIO PARA EmailService
  *
  * Motivo geral: Validar o comportamento do serviço de envio de e-mail sem depender
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class EmailServiceTest {
 
-    /*
+    /**
      * TESTE — Enviar e-mail
      *
      * Motivo: Verificar que o método enviarEmail() executa sem lançar exceções,

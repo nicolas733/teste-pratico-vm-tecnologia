@@ -13,7 +13,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /*
+    /**
      Trata erros de validação do @Valid
 
      Como, por exemplo, cadastrar um e-mail invalido
@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erros);
     }
 
-    /*
+    /**
       Trata exceções do tipo IllegalArgumentException lançadas manualmente nos serviços,
       geralmente para indicar erros de lógica ou regras de negócio.
       Como, por exemplo, tentar cadastrar um nome ou e-mail que ja foi cadastrado antes

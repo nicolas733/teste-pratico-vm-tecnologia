@@ -1,6 +1,7 @@
 package br.com.testepratico.controller;
 
 import br.com.testepratico.dto.UsuarioDTO;
+import br.com.testepratico.dto.UsuarioEditDTO;
 import br.com.testepratico.model.Usuario;
 import br.com.testepratico.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/*
+/**
  * Controlador REST responsável por gerenciar os Usuarios (usuario).
  * Permite operações de CRUD: listar, buscar, criar, atualizar e deletar.
  */
@@ -24,36 +25,40 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    /*
+    /**
       Endpoint para cadastrar um novo usuário.
 
-      Método HTTP: POST usado para criar um novo usuario no servidor.
+      Metodo HTTP: POST usado para criar um novo usuario no servidor.
 
       @param usuarioDTO Objeto com os dados do usuário a ser cadastrado.
       @return ResponseEntity com status 201 CREATED e mensagem de sucesso.
      */
     @PostMapping("/cadastrar")
-    public ResponseEntity<?> cadastrarUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO) {
+    public ResponseEntity<String> cadastrarUsuario(@Valid @RequestBody UsuarioDTO usuarioDTO) {
         usuarioService.cadastrar(usuarioDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body("Usuário cadastrado com sucesso!");
     }
 
-    /*
+    /**
       Endpoint para atualizar os dados de um usuário existente.
 
       Método HTTP: PUT para atualizar recursos existentes.
 
       @param id ID do usuário a ser atualizado.
-      @param usuarioDTO Objeto com os dados atualizados do usuário.
+      @param usuarioEditDTO Objeto com os dados atualizados do usuário.
       @return ResponseEntity com status 200 OK.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizarUsuario(@PathVariable Integer id,@Valid @RequestBody UsuarioDTO usuarioDTO) {
-        usuarioService.editar(usuarioDTO, id);
-        return ResponseEntity.ok(usuarioDTO);
+    public ResponseEntity<String> atualizarUsuario(@PathVariable Integer id,@Valid @RequestBody UsuarioEditDTO usuarioEditDTO) {
+        boolean atualizado = usuarioService.editar(usuarioEditDTO, id);
+        if (atualizado) {
+            return ResponseEntity.ok("Usuário editado com sucesso!");
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuário não encontrado para atualização.");
+        }
     }
 
-    /*
+    /**
       Endpoint para listar usuários por nome com paginação.
 
       Método HTTP: GET para consultar recursos sem alterar o estado do servidor.
@@ -73,7 +78,7 @@ public class UsuarioController {
 
     }
 
-    /*
+    /**
       Endpoint para buscar um usuário pelo seu ID.
 
       Método HTTP: GET, para consultar um recurso específico.
@@ -92,7 +97,7 @@ public class UsuarioController {
         }
     }
 
-    /*
+    /**
       Endpoint para excluir um usuário pelo seu ID.
 
       Método HTTP: DELETE, para remover recursos existentes.
@@ -101,7 +106,12 @@ public class UsuarioController {
       @return boolean indicando se a exclusão foi bem-sucedida.
      */
     @DeleteMapping("/{id}")
-    public boolean excluirUsuario(@PathVariable int id) {
-        return usuarioService.excluir(id);
+    public ResponseEntity<String> excluirUsuario(@PathVariable int id) {
+        try {
+            usuarioService.excluir(id);
+            return ResponseEntity.ok("Usuário excluido com sucesso.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
 }

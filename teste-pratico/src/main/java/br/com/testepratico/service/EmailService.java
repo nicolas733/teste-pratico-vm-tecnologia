@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmailService {
 
-    /*
+    /**
      * Método responsável por simular envio de e-mails.
      *
      * @param destinatario O endereço de e-mail do destinatário.

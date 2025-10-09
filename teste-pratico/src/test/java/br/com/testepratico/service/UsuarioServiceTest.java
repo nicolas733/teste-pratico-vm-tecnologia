@@ -1,6 +1,7 @@
 package br.com.testepratico.service;
 
 import br.com.testepratico.dto.UsuarioDTO;
+import br.com.testepratico.dto.UsuarioEditDTO;
 import br.com.testepratico.model.Usuario;
 import br.com.testepratico.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +18,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/*
+/**
   CLASSE DE TESTE UNITÁRIO PARA UsuarioService
 
   Motivo: queremos validar o comportamento do serviço isoladamente,
@@ -43,7 +44,7 @@ class UsuarioServiceTest {
         usuarioService = new UsuarioService(usuarioRepository, passwordEncoder, emailService);
     }
 
-    /*
+    /**
      TESTE 1 — CADASTRAR USUÁRIO NOVO (Caminho feliz)
 
      Motivo: garantir que o método "cadastrar" salva um usuário corretamente
@@ -74,7 +75,7 @@ class UsuarioServiceTest {
         verify(emailService, times(1)).enviarEmail(anyString(), anyString(), anyString());
     }
 
-    /*
+    /**
       TESTE 2 — NÃO CADASTRAR SE NOME EXISTE
 
       Motivo: validar a regra de negócio de nomes duplicados.
@@ -94,7 +95,7 @@ class UsuarioServiceTest {
                 "Já existe um usuário com esse nome.");
     }
 
-    /*
+    /**
       TESTE 3 — NÃO CADASTRAR SE E-MAIL EXISTE
       Motivo: validar regra de negócio de e-mails duplicados.
      */
@@ -113,7 +114,7 @@ class UsuarioServiceTest {
                 "Já existe um usuário com esse e-mail.");
     }
 
-    /*
+    /**
       TESTE 4 — EDITAR USUÁRIO EXISTENTE
 
       Motivo: verificar que o método "editar" altera e salva corretamente um usuário.
@@ -125,29 +126,36 @@ class UsuarioServiceTest {
         usuario.setNome("Antigo");
         usuario.setEmail("antigo@email.com");
 
-        UsuarioDTO dto = new UsuarioDTO();
+        UsuarioEditDTO dto = new UsuarioEditDTO();
         dto.setNome("Novo");
-        dto.setEmail("novo@email.com");
         dto.setSenha("novaSenha");
 
         when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario));
         when(passwordEncoder.encode(dto.getSenha())).thenReturn("hashNovaSenha");
+        when(usuarioRepository.findByNome(dto.getNome())).thenReturn(Optional.empty());
 
         boolean resultado = usuarioService.editar(dto, 1);
 
         assertTrue(resultado);
         verify(usuarioRepository, times(1)).save(usuario);
-        verify(emailService, times(1)).enviarEmail(eq("novo@email.com"), anyString(), anyString());
+        assertEquals("Novo", usuario.getNome());
+        assertEquals("hashNovaSenha", usuario.getSenhaHash());
+        // e-mail deve permanecer o mesmo
+        assertEquals("antigo@email.com", usuario.getEmail());
+
+        // Verifica que o e-mail de confirmação foi enviado para o e-mail existente
+        verify(emailService, times(1))
+                .enviarEmail(eq("antigo@email.com"), anyString(), anyString());
     }
 
-    /*
+    /**
       TESTE 5 — NÃO EDITAR SE USUÁRIO NÃO EXISTE
-      Motivo: garantir que o método retorna false e não salva se usuário não existir.      */
+      Motivo: garantir que o método retorna false e não salva se usuário não existir.
+    */
     @Test
     void naoDeveEditarUsuarioInexistente() {
-        UsuarioDTO dto = new UsuarioDTO();
+        UsuarioEditDTO dto = new UsuarioEditDTO();
         dto.setNome("Teste");
-        dto.setEmail("teste@email.com");
         dto.setSenha("123456");
         when(usuarioRepository.findById(99)).thenReturn(Optional.empty());
 
@@ -155,8 +163,7 @@ class UsuarioServiceTest {
         assertFalse(resultado);
         verify(usuarioRepository, never()).save(any());
     }
-
-    /*
+    /**
       TESTE 6 — BUSCAR POR NOME
 
       Motivo: garantir que busca retorna página esperada.
@@ -174,7 +181,7 @@ class UsuarioServiceTest {
         assertEquals(1, resultado.getTotalElements());
     }
 
-    /*
+    /**
       TESTE 7 — BUSCAR POR ID EXISTENTE
       Motivo: garantir que buscar por ID retorna o usuário correto quando existe.
      */
@@ -188,7 +195,7 @@ class UsuarioServiceTest {
         assertEquals(1, resultado.getId());
     }
 
-    /*
+    /**
       TESTE 8 — LANÇAR ERRO SE ID NÃO EXISTE
       Motivo: garantir que buscar por ID inexistente lança exceção adequada.
      */
@@ -201,7 +208,7 @@ class UsuarioServiceTest {
                 "Usuário não encontrado com o ID: 5");
     }
 
-    /*
+    /**
       TESTE 9 — EXCLUIR USUÁRIO EXISTENTE
       Motivo: verificar que excluir remove usuário do repositório corretamente.
      */
@@ -211,13 +218,13 @@ class UsuarioServiceTest {
         usuario.setId(10);
         when(usuarioRepository.findById(10)).thenReturn(Optional.of(usuario));
 
-        boolean resultado = usuarioService.excluir(10);
+        usuarioService.excluir(10);
 
-        assertTrue(resultado);
+
         verify(usuarioRepository, times(1)).delete(usuario);
     }
 
-    /*
+    /**
       TESTE 10 — NÃO EXCLUIR USUÁRIO INEXISTENTE
       Motivo: garantir que tentar excluir usuário inexistente lança exceção.
      */

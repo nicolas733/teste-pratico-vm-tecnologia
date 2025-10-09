@@ -1,6 +1,7 @@
 package br.com.testepratico.controller;
 
 import br.com.testepratico.dto.UsuarioDTO;
+import br.com.testepratico.dto.UsuarioEditDTO;
 import br.com.testepratico.model.Usuario;
 import br.com.testepratico.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -15,7 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/*
+/**
  * CLASSE DE TESTE UNITÁRIO PARA UsuarioController
  *
  * Motivo geral: Validar o comportamento do controller de forma isolada,
@@ -33,7 +35,7 @@ class UsuarioControllerTest {
         usuarioController = new UsuarioController(usuarioService);
     }
 
-    /*
+    /**
      * TESTE 1 — Cadastrar usuário com sucesso
      *
      * Motivo: Garantir que o endpoint POST /usuario/cadastrar retorna status 201
@@ -52,7 +54,7 @@ class UsuarioControllerTest {
         assertEquals("Usuário cadastrado com sucesso!", response.getBody());
     }
 
-    /*
+    /**
      * TESTE 2 — Atualizar usuário com sucesso
      *
      * Motivo: Garantir que o endpoint PUT /usuario/{id} retorna status 201
@@ -62,16 +64,17 @@ class UsuarioControllerTest {
      */
     @Test
     void deveAtualizarUsuarioComSucesso() {
-        UsuarioDTO dto = new UsuarioDTO();
-        when(usuarioService.editar(dto, 1)).thenReturn(true);
+        UsuarioEditDTO dto = new UsuarioEditDTO();
+        when(usuarioService.editar(any(UsuarioEditDTO.class), eq(1))).thenReturn(true);
 
         ResponseEntity<?> response = usuarioController.atualizarUsuario(1, dto);
 
-        assertEquals(201, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCodeValue());
         assertEquals("Usuário editado com sucesso!", response.getBody());
     }
 
-    /*
+
+    /**
      * TESTE 3 — Listar usuários com paginação
      *
      * Motivo: Verificar que GET /usuario retorna uma página de usuários
@@ -90,7 +93,7 @@ class UsuarioControllerTest {
         assertEquals(1, resultado.getContent().size());
     }
 
-    /*
+    /**
      * TESTE 4 — Buscar usuário por ID existente
      *
      * Motivo: Garantir que GET /usuario/{id} retorna status 200 e o objeto usuário correto.
@@ -109,7 +112,7 @@ class UsuarioControllerTest {
         assertEquals(usuario, response.getBody());
     }
 
-    /*
+    /**
      * TESTE 5 — Retornar NotFound se usuário não existir
      *
      * Motivo: Verificar que GET /usuario/{id} retorna status 404 e mensagem de erro
@@ -127,7 +130,7 @@ class UsuarioControllerTest {
         assertEquals("Usuário não encontrado com o ID: 99", response.getBody());
     }
 
-    /*
+    /**
      * TESTE 6 — Excluir usuário
      *
      * Motivo: Garantir que DELETE /usuario/{id} retorna true quando o usuário é removido
@@ -137,8 +140,17 @@ class UsuarioControllerTest {
      */
     @Test
     void deveExcluirUsuario() {
-        when(usuarioService.excluir(10)).thenReturn(true);
-        boolean resultado = usuarioController.excluirUsuario(10);
-        assertTrue(resultado);
+        // Simula o comportamento do service (não faz nada, apenas não lança exceção)
+        doNothing().when(usuarioService).excluir(10);
+
+        // Chama o controller
+        ResponseEntity<String> resposta = usuarioController.excluirUsuario(10);
+
+        // Verifica o status HTTP e a mensagem retornada
+        assertEquals(HttpStatus.OK, resposta.getStatusCode());
+        assertEquals("Usuário excluido com sucesso.", resposta.getBody());
+
+        // Verifica que o método do service foi chamado exatamente uma vez
+        verify(usuarioService, times(1)).excluir(10);
     }
 }

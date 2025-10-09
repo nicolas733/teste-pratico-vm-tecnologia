@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    /*
+    /**
       Bean para codificação de senhas usando BCrypt.
 
       @return Um objeto BCryptPasswordEncoder para ser usado na codificação de senhas.
@@ -19,7 +19,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /*
+    /**
      * Configura a cadeia de filtros de segurança do Spring Security.
      *
      * CSRF desabilitado para permitir testes de POST via ferramentas como APIDog ou Postman.
