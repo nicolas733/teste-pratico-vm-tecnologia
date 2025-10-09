@@ -49,6 +49,7 @@ class UsuarioServiceTest {
 
      Motivo: garantir que o método "cadastrar" salva um usuário corretamente
      e chama o envio de e-mail quando não há conflitos de nome ou e-mail.
+     Cenário: Usuário DTO válido, nome e e-mail inexistentes.
      */
     @Test
     void deveCadastrarUsuarioComSucesso() {
@@ -80,6 +81,7 @@ class UsuarioServiceTest {
 
       Motivo: validar a regra de negócio de nomes duplicados.
       Uso de assertThrows() para garantir que exceções sejam lançadas corretamente.
+      Cenário: Usuário DTO com nome já existente no repositório.
      */
     @Test
     void naoDeveCadastrarSeNomeJaExiste() {
@@ -98,6 +100,7 @@ class UsuarioServiceTest {
     /**
       TESTE 3 — NÃO CADASTRAR SE E-MAIL EXISTE
       Motivo: validar regra de negócio de e-mails duplicados.
+      Cenário: Usuário DTO com e-mail já existente no repositório.
      */
     @Test
     void naoDeveCadastrarSeEmailJaExiste() {
@@ -118,6 +121,7 @@ class UsuarioServiceTest {
       TESTE 4 — EDITAR USUÁRIO EXISTENTE
 
       Motivo: verificar que o método "editar" altera e salva corretamente um usuário.
+      Cenário: Usuário existente, DTO válido para alteração de nome e senha.
      */
     @Test
     void deveEditarUsuarioExistente() {
@@ -151,6 +155,7 @@ class UsuarioServiceTest {
     /**
       TESTE 5 — NÃO EDITAR SE USUÁRIO NÃO EXISTE
       Motivo: garantir que o método retorna false e não salva se usuário não existir.
+      Cenário: Usuário com ID inexistente.
     */
     @Test
     void naoDeveEditarUsuarioInexistente() {
@@ -167,6 +172,7 @@ class UsuarioServiceTest {
       TESTE 6 — BUSCAR POR NOME
 
       Motivo: garantir que busca retorna página esperada.
+      Cenário: Nome pesquisado válido e página definida.
      */
     @Test
     void deveBuscarUsuariosPorNome() {
@@ -184,6 +190,7 @@ class UsuarioServiceTest {
     /**
       TESTE 7 — BUSCAR POR ID EXISTENTE
       Motivo: garantir que buscar por ID retorna o usuário correto quando existe.
+      Cenário: ID de usuário existente.
      */
     @Test
     void deveBuscarUsuarioPorId() {
@@ -198,6 +205,7 @@ class UsuarioServiceTest {
     /**
       TESTE 8 — LANÇAR ERRO SE ID NÃO EXISTE
       Motivo: garantir que buscar por ID inexistente lança exceção adequada.
+      Cenário: ID de usuário inexistente.
      */
     @Test
     void deveLancarExcecaoSeIdNaoExiste() {
@@ -211,6 +219,7 @@ class UsuarioServiceTest {
     /**
       TESTE 9 — EXCLUIR USUÁRIO EXISTENTE
       Motivo: verificar que excluir remove usuário do repositório corretamente.
+      Cenário: Usuário com ID existente.
      */
     @Test
     void deveExcluirUsuarioExistente() {
@@ -227,6 +236,7 @@ class UsuarioServiceTest {
     /**
       TESTE 10 — NÃO EXCLUIR USUÁRIO INEXISTENTE
       Motivo: garantir que tentar excluir usuário inexistente lança exceção.
+      Cenário: Usuário com ID inexistente.
      */
     @Test
     void deveLancarErroAoExcluirUsuarioInexistente() {

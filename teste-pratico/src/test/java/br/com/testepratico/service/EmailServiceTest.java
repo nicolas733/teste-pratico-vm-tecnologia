@@ -18,6 +18,8 @@ class EmailServiceTest {
      *
      * Motivo: Verificar que o método enviarEmail() executa sem lançar exceções,
      * mesmo que a implementação apenas imprima a mensagem no console.
+     *
+     * Cenário: Envio de e-mail para endereço válido com assunto e mensagem.
      */
     @Test
     void deveImprimirMensagemDeEnvioDeEmail() {
